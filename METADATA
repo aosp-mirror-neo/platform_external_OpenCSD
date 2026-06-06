@@ -7,14 +7,15 @@ description: "This library provides an API suitable for the decode of ARM(r) Cor
 third_party {
   license_type: RESTRICTED
   last_upgrade_date {
-    year: 2025
-    month: 7
-    day: 9
+    year: 2026
+    month: 4
+    day: 21
   }
   homepage: "https://github.com/Linaro/OpenCSD"
   identifier {
     type: "Git"
     value: "https://github.com/Linaro/OpenCSD.git"
-    version: "v1.6.1"
+    version: "81a336ddc62d202a33535b14d058a0f1f0894b0d"
+    closest_version: "v1.8.1"
   }
 }

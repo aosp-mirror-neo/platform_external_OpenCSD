@@ -27,7 +27,7 @@ Releases will appear on the master branch in the git repository with an appropri
 CoreSight Trace Component Support.
 ----------------------------------
 
-_Current Version 1.6.1_
+_Current Version 1.8.1_
 
 ### Current support:
 
@@ -37,14 +37,16 @@ _Current Version 1.6.1_
 - ETMv3 (v3.5) instruction trace - packet processing and packet decode.
 - ETMv3 (v3.5) data trace - packet processing.
 - STM   (v1.1) software trace - packet processing and packet decode.
-
+- ITM   (v1.0) software trace - packet processing and decode.
 - External Decoders - support for addition of external / custom decoders into the library.
 
 ### Support to be added:
 
-- ITM software trace - packet processing and decode.
+- ETMv4 - V8.1M - M class specific instruction support - Branch forwards
 - ETMv3 data trace - packet decode.
 - ETMv4 data trace - packet processing and decode.
+- ELA - packet processing. (decode is implementation specific - packet process and send payload to client)
+- CMN - packet processing and decode.
 
 Note: for ITM and STM, packet decode is combining Master+Channel+Marker+Payload packets into a single generic
 output packet.
@@ -354,12 +356,34 @@ Version and Modification Information
     - __Update__: ete: add FEAT_CMPBR instructions for decode (Arch v9.6)
 
 - _Version 1.6.1_:
-    - __Bugfix__: docs: Fix name of funciton referenced in API document. (github pr #71 kesyog)
+    - __Bugfix__: docs: Fix name of function referenced in API document. (github pr #71 kesyog)
     - __Bugfix__: etmv4: ete: Spec trace: Fix handling of uncommitted P0 on initial sync (github issue #76)
     - __Bugfix__: etmv4: ete: Spec trace: Fix handling of periodic TINFO packets (github issue #75)
     - __Bugfix__: etmv4: ete: Spec trace: Commit elements in cycle count packets no processed (github issue #74)
     - __Update__: Thumb2: Update handling of IT blocks in thumb trace to mark subsequent instructions as Conditional (github issue #72)
 
+- _Version 1.7.1_:
+    - __Update__: ITM: Add in new ITM decoder to the library.
+                  Adds in tests and support in snapshot read and trc_pkt_lister.
+    - __Bugfix__: Fix compile warning on init list order. (github #77, #80)
+
+- _Version 1.8.0_:
+    - __Update__: ete: Add support for FEAT_S1POE2 - handle TEXIT as branch for trace decode.
+    - __Update__: ARM64 build: Add in support for ARM64 target in windows VS2022.
+    - __Update__: etm4x: Add support for V8.1M additional T32 instructions LE, LETP, WS, WSTP as branches for 
+                  trace decode. (github PR #73)
+    - __Update__: build: Add in #include <new> required by later versions of CLANG tools. (github PR #82)
+    - __Bugfix__: Fix double run of ITM test.
+    - __Bugfix__: Fix build warnings in windows builds.
+
+- _Version 1.8.1_:
+    - __Bugfix__: Fix issue with raw trace printer NULL pointer if deformatter not present.
+    - __Bugfix__: Fix issue with deformatter not correctly handling FSYNC detection correctly      
+                  on short 2 byte aligned buffers or split across buffer boundary.
+    - __Bugfix__: etmv4: Packet description string typo fixed. (github #84)
+    - __Bugfix__: stm: Issue with waitASync routine (github #85), fix freq packet handling
+
+     
 Licence Information
 ===================
 

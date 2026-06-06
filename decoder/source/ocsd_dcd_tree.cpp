@@ -33,6 +33,7 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. 
  */ 
 
+#include <new>
 #include "common/ocsd_dcd_tree.h"
 #include "common/ocsd_lib_dcd_register.h"
 #include "mem_acc/trc_mem_acc_mapper.h"
@@ -798,6 +799,16 @@ ocsd_err_t DecodeTree::addPacketPrinter(uint8_t CSID, bool bMonitor, ItemPrinter
             }
             break;
 
+            case OCSD_PROTOCOL_ITM:
+            {
+                PacketPrinter<ItmTrcPacket>* pTPrinter = dynamic_cast<PacketPrinter<ItmTrcPacket> *>(pPrinter);
+                if (bMonitor)
+                    err = pElement->getDecoderMngr()->attachPktMonitor(pElement->getDecoderHandle(), (IPktRawDataMon<ItmTrcPacket> *)pTPrinter);
+                else
+                    err = pElement->getDecoderMngr()->attachPktSink(pElement->getDecoderHandle(), (IPktDataIn<ItmTrcPacket> *)pTPrinter);
+            }
+            break;
+
             default:
                 err = OCSD_ERR_NO_PROTOCOL;
                 break;
@@ -819,11 +830,17 @@ ocsd_err_t DecodeTree::addPacketPrinter(uint8_t CSID, bool bMonitor, ItemPrinter
 ocsd_err_t DecodeTree::addRawFramePrinter(RawFramePrinter **ppPrinter, uint32_t flags)
 {
     ocsd_err_t err = OCSD_ERR_MEM;
-    RawFramePrinter *pPrinter = PktPrinterFact::createRawFramePrinter(getPrinterList());
+    TraceFormatterFrameDecoder *pFrameDecoder = getFrameDeformatter();
+    RawFramePrinter *pPrinter;
+
+    /* cannot print raw frames if not in use - no deformatter */
+    if (!pFrameDecoder)
+        return OCSD_ERR_DCDT_NO_FORMATTER;
+
+    pPrinter = PktPrinterFact::createRawFramePrinter(getPrinterList());
     if (pPrinter)
     {
         pPrinter->setMessageLogger((DecodeTree::getCurrentErrorLogI()->getOutputLogger()));
-        TraceFormatterFrameDecoder *pFrameDecoder = getFrameDeformatter();
         uint32_t cfgFlags = pFrameDecoder->getConfigFlags();
         cfgFlags |= ((uint32_t)flags & (OCSD_DFRMTR_PACKED_RAW_OUT | OCSD_DFRMTR_UNPACKED_RAW_OUT));
         pFrameDecoder->Configure(cfgFlags);
